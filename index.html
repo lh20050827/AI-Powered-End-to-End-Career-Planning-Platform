@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Velorah - AI智能求职平台</title>
+    <style>
+      body { margin: 0; background: hsl(201, 100%, 13%); min-height: 100vh; }
+      #loading-hint { color: #fff; font-family: -apple-system, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; font-size: 16px; flex-direction: column; gap: 12px; z-index: 9999; }
+      #loading-hint .spinner { width: 32px; height: 32px; border: 3px solid rgba(255,255,255,0.2); border-top-color: #60a5fa; border-radius: 50%; animation: spin 0.8s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      #error-panel { display: none; padding: 40px; font-family: monospace; color: #f87171; background: #111827; min-height: 100vh; }
+      #error-panel h2 { color: #ef4444; margin-bottom: 16px; }
+      #error-panel pre { background: #000; padding: 16px; border-radius: 8px; overflow: auto; font-size: 13px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div id="loading-hint">
+      <div class="spinner"></div>
+      <span id="load-text">正在加载 AI 智能求职平台...</span>
+    </div>
+    <div id="error-panel">
+      <h2>⚠ 页面加载出错</h2>
+      <pre id="error-detail"></pre>
+      <p style="color:#9ca3af;margin-top:20px">请刷新页面重试，或联系技术支持</p>
+    </div>
+    <div id="root"></div>
+    <noscript>
+      <div style="padding:40px;color:#fff;font-family:sans-serif;background:#1a1a2e;min-height:100vh">
+        <h2>需要启用 JavaScript</h2><p>请启用 JavaScript 后刷新页面</p>
+      </div>
+    </noscript>
+    <script>
+      // 诊断脚本 - 立即执行，不受module加载影响
+      var loadText = document.getElementById('load-text');
+      var startTime = Date.now();
+      
+      function showLoadProgress(msg) {
+        if (loadText) loadText.textContent = msg + ' (' + ((Date.now()-startTime)/1000).toFixed(1) + 's)';
+      }
+      
+      function showError(title, detail) {
+        var hint = document.getElementById('loading-hint');
+        var panel = document.getElementById('error-panel');
+        var detailEl = document.getElementById('error-detail');
+        if (hint) hint.style.display = 'none';
+        if (panel) panel.style.display = 'block';
+        if (detailEl) detailEl.textContent = title + '\n\n' + detail;
+      }
+      
+      // 监听全局错误
+      window.onerror = function(msg, url, line, col, error) {
+        showError('JS运行时错误 (' + line + ':' + col + ')', msg + '\n\nURL: ' + url + '\n\nStack: ' + (error && error.stack || 'no stack'));
+        return true;
+      };
+      
+      window.onunhandledrejection = function(event) {
+        var reason = event.reason;
+        showError('Promise未捕获异常', (reason && reason.message || String(reason)) + '\n\nStack: ' + (reason && reason.stack || 'no stack'));
+      };
+      
+      showLoadProgress('HTML已加载，等待JS模块...');
+      
+      // 监控React挂载
+      var mountObserver = new MutationObserver(function() {
+        var root = document.getElementById('root');
+        if (root && root.childNodes.length > 0) {
+          showLoadProgress('React已挂载!');
+          setTimeout(function() {
+            var hint = document.getElementById('loading-hint');
+            if (hint) hint.style.display = 'none';
+          }, 300);
+          mountObserver.disconnect();
+        }
+      });
+      mountObserver.observe(document.getElementById('root'), { childList: true });
+      
+      // 10秒超时检测
+      setTimeout(function() {
+        var root = document.getElementById('root');
+        if (!root || root.childNodes.length === 0) {
+          showLoadProgress('加载超时，JS模块可能未执行');
+        }
+      }, 10000);
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

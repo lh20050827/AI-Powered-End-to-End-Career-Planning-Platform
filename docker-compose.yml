@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  opengauss:
+    image: enmotech/opengauss:5.0.0
+    container_name: opengauss
+    restart: unless-stopped
+    environment:
+      GS_PASSWORD: "Gauss@123"
+    ports:
+      - "5433:5432"
+    volumes:
+      - opengauss_data:/var/lib/opengauss/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gaussdb || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+    container_name: ai-job-platform
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      NODE_ENV: production
+
+      # DB（统一放这里，避免拼错）
+      DATABASE_URL: postgresql://gaussdb:Gauss@123@opengauss:5432/postgres
+
+      # 强制关键变量（防止你再踩坑）
+      APP_ID: local-app
+      APP_SECRET: local-secret
+
+      # KIMI
+      KIMI_API_KEY: test
+      KIMI_BASE_URL: https://api.moonshot.cn/v1
+      KIMI_AUTH_URL: https://api.moonshot.cn/v1/oauth/token
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      opengauss:
+        condition: service_healthy
+
+    command: ["node", "dist/boot.js"]
+
+volumes:
+  opengauss_data:
