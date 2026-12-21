@@ -154,13 +154,4 @@ npm run start        # 或 systemctl start ai-job-app
 
 本项目以 **MIT License** 开源，详见 [LICENSE](LICENSE) 文件。
 
----
-
-## 👤 作者
-
-- **Lydia Deng**
-- GitHub：[@lydianuonuo-deng](https://github.com/lydianuonuo-deng)
-
----
-
-> ⭐ 如果本项目对你有帮助，欢迎 Star 与 Fork，也欢迎在 Issue 中提出宝贵建议。
+---。
